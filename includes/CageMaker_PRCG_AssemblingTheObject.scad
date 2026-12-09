@@ -77,7 +77,7 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
             union()
             {
                 // Create the actual faceplate.
-                four_rounded_corner_plate(height_in_units * unit_height_in_mm + height_overhang, width_in_mm, plate_thickness, faceplate_radius);
+                four_rounded_corner_plate(height_in_units * unit_height_in_mm + height_overhang, width_in_mm, plate_thickness, (special_mode == "SYNTH" ? 0 : faceplate_radius));
 
                 // Expand the faceplate upward/downward - this is accomplished via brute-force by
                 // duplicating the faceplate with offsets. Note that none of the modifications to
@@ -176,7 +176,7 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
             // 1/2-5/8-5/8 center spacing, sized for 10-24/M5 screws.
             // 
             // If we're not doing only the top/bottom holes, populate every hole.
-            if ((!top_and_bottom_holes_only) || (vertically_shift_mounting_holes))
+            if (((!top_and_bottom_holes_only) || (vertically_shift_mounting_holes)) && (special_mode != "SYNTH"))
             {
                 // Note that we're deliberately overshooting by a full unit more, above AND below, than
                 // the actual number of units required for this faceplate. This allows for vertical hole
@@ -185,41 +185,44 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
                 {
                     for (y = mounting_hole_pattern)
                     {
-                        if (left_ear)
-                        {
-                            // If a bolt-together ear is enabled on this side, punch bolt holes
-                            // into the ear based on the tap or heat set hole parameter instead
-                            // of adding slots for screw holes
-                            translate([0 - ((width_in_mm / 2) - plate_thickness), top_edge + (unit_number * unit_height_in_mm) + y + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
-                                rotate([0, 90, 0])
-                                if (tap_or_heat_set_holes == 0.00)
-                                    cylinder(d=5.5, h=plate_thickness + 8, $fn=this_fn, center=true);
-                                else
-                                    cylinder(d=tap_or_heat_set_holes, h=plate_thickness + 8, $fn=this_fn, center=true);
-                            // Optionally, add alignment pin holes if the option is enabled.
-                            if (add_alignment_pin_holes)
-                                alignment_pin_hole(0 - (width_in_mm / 2) + 2, top_edge + (unit_number * unit_height_in_mm) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0) + y, 0);
+						if (y > 0)
+						{
+							if (left_ear)
+							{
+								// If a bolt-together ear is enabled on this side, punch bolt holes
+								// into the ear based on the tap or heat set hole parameter instead
+								// of adding slots for screw holes
+								translate([0 - ((width_in_mm / 2) - plate_thickness), top_edge + (unit_number * unit_height_in_mm) + y + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
+									rotate([0, 90, 0])
+									if (tap_or_heat_set_holes == 0.00)
+										cylinder(d=5.5, h=plate_thickness + 8, $fn=this_fn, center=true);
+									else
+										cylinder(d=tap_or_heat_set_holes, h=plate_thickness + 8, $fn=this_fn, center=true);
+								// Optionally, add alignment pin holes if the option is enabled.
+								if (add_alignment_pin_holes)
+									alignment_pin_hole(0 - (width_in_mm / 2) + 2, top_edge + (unit_number * unit_height_in_mm) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0) + y, 0);
 
-                        }
-                        else
-                            // If there isn't an ear on this side, create screw holes normally.
-                            faceplate_screw_hole_slot(mounting_hole_diameter, 0 - ((width_in_mm / 2) - mounting_hole_center_inset), top_edge + (unit_number * unit_height_in_mm) + y + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+							}
+							else
+								// If there isn't an ear on this side, create screw holes normally.
+								faceplate_screw_hole_slot(mounting_hole_diameter, 0 - ((width_in_mm / 2) - mounting_hole_center_inset), top_edge + (unit_number * unit_height_in_mm) + y + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
 
-                        if (right_ear)
-                        {
-                            translate([((width_in_mm / 2) - plate_thickness), top_edge + (unit_number * unit_height_in_mm) + y, plate_thickness + 8])
-                                rotate([0, 90, 0])
-                                if (tap_or_heat_set_holes == 0.00)
-                                    cylinder(d=5.5, h=plate_thickness + 8, $fn=this_fn, center=true);
-                                else
-                                    cylinder(d=tap_or_heat_set_holes, h=plate_thickness + 8, $fn=this_fn, center=true);
-                            // Optionally, add alignment pin holes if the option is enabled.
-                            if (add_alignment_pin_holes)
-                                alignment_pin_hole((width_in_mm / 2) - 2, top_edge + (unit_number * unit_height_in_mm) + y + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+							if (right_ear)
+							{
+								translate([((width_in_mm / 2) - plate_thickness), top_edge + (unit_number * unit_height_in_mm) + y, plate_thickness + 8])
+									rotate([0, 90, 0])
+									if (tap_or_heat_set_holes == 0.00)
+										cylinder(d=5.5, h=plate_thickness + 8, $fn=this_fn, center=true);
+									else
+										cylinder(d=tap_or_heat_set_holes, h=plate_thickness + 8, $fn=this_fn, center=true);
+								// Optionally, add alignment pin holes if the option is enabled.
+								if (add_alignment_pin_holes)
+									alignment_pin_hole((width_in_mm / 2) - 2, top_edge + (unit_number * unit_height_in_mm) + y + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
 
-                        }
-                        else
-                            faceplate_screw_hole_slot(mounting_hole_diameter, ((width_in_mm / 2) - mounting_hole_center_inset),top_edge + (unit_number * unit_height_in_mm) + y + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+							}
+							else
+								faceplate_screw_hole_slot(mounting_hole_diameter, ((width_in_mm / 2) - mounting_hole_center_inset),top_edge + (unit_number * unit_height_in_mm) + y + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+						}
                     }
                 }
             }

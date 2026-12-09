@@ -111,7 +111,7 @@ module ruler_and_outline(unit_height)
                 color("red", 1)
                     intersection()
                     {
-                        cube([mounting_reservation_space, unit_height * unit_height_in_mm, 0.1], center=true);
+                        cube([mounting_reservation_space, unit_height * unit_height_in_mm + height_overhang, 0.1], center=true);
                         for (y = [0 - (unit_height * unit_height_in_mm) : 5 : (unit_height * unit_height_in_mm)])
                             translate([0, (unit_height * unit_height_in_mm) / 2 + y - 5, 0])
                                 rotate([0, 0, 45])
@@ -121,7 +121,7 @@ module ruler_and_outline(unit_height)
                 color("red", 1)
                     intersection()
                     {
-                        cube([mounting_reservation_space, unit_height * unit_height_in_mm, 0.1], center=true);
+                        cube([mounting_reservation_space, unit_height * unit_height_in_mm + height_overhang, 0.1], center=true);
                         for (y = [0 - (unit_height * unit_height_in_mm) : 5 : (unit_height * unit_height_in_mm)])
                             translate([0, (unit_height * unit_height_in_mm) / 2 + y - 5, 0])
                                 rotate([0, 0, 45])
@@ -161,24 +161,24 @@ module ruler_and_outline(unit_height)
                 {
                     if (i % 10 == 0)
                         color("red", 0.5)
-                            cube([0.1, unit_height * unit_height_in_mm + 10, 1], center=true);
+                            cube([0.1, unit_height * unit_height_in_mm + 10 + height_overhang, 1], center=true);
                     else
                         color("maroon", 0.5)
                             cube([0.1, unit_height * unit_height_in_mm + 3, 0.5], center=true);
                     if (i % 25 == 0)
                     {
-                        translate([i / (rack_cage_width_mm / 2), (unit_height * unit_height_in_mm) / 2 + 9, 0.5 + surface_thickness])
+                        translate([i / (rack_cage_width_mm / 2), (unit_height * unit_height_in_mm) / 2 + 9 + height_overhang, 0.5 + surface_thickness])
                             color("red")
                                 linear_extrude(height=1, center=true)
                                     text(str(i), halign="center", valign="center", size=5);   
-                        translate([i / (rack_cage_width_mm / 2), 0 - (unit_height * unit_height_in_mm) / 2 - 9, 0.5 + surface_thickness])
+                        translate([i / (rack_cage_width_mm / 2), 0 - (unit_height * unit_height_in_mm) / 2 - 9 - height_overhang, 0.5 + surface_thickness])
                             color("red")
                                 linear_extrude(height=1, center=true)
                                     text(str(i), halign="center", valign="center", size=5);
-                        translate([i / (rack_cage_width_mm / 2), (unit_height * unit_height_in_mm) / 2 + 9, surface_thickness])
+                        translate([i / (rack_cage_width_mm / 2), (unit_height * unit_height_in_mm) / 2 + 9 + height_overhang, surface_thickness])
                             color("white")
                                 four_rounded_corner_plate(10, 16, 1, 2.5);
-                        translate([i / (rack_cage_width_mm / 2), 0 - (unit_height * unit_height_in_mm) / 2 - 9, surface_thickness])
+                        translate([i / (rack_cage_width_mm / 2), 0 - (unit_height * unit_height_in_mm) / 2 - 9 - height_overhang, surface_thickness])
                             color("white")
                                 four_rounded_corner_plate(10, 16, 1, 2.5);
                     }
@@ -218,29 +218,53 @@ module ruler_and_outline(unit_height)
 
 
             // Show markers to indicate which way is "up" for the cage.
-            translate([0, 0 - (unit_height * unit_height_in_mm) / 2 - 30, 1])
-                color("red")
-                    linear_extrude(height=1, center=true)
-                        text("CAGE TOP", halign="center", valign="center", size=5);
-            translate([0, 0 - (unit_height * unit_height_in_mm) / 2 - 30, 0])
-                            color("white")
-                                four_rounded_corner_plate(10, 50, 2, 2.5);
-            translate([0, 0 - (unit_height * unit_height_in_mm) / 2 - 30, -1])
-            rotate([0, 180, 180])
-                color("red")
-                    linear_extrude(height=1, center=true)
-                        text("CAGE TOP", halign="center", valign="center", size=5);
+			if (special_mode == "SYNTH")
+			{
+				translate([0 - (rack_cage_width_mm / 2) - 49, ((unit_height > 5.5 ? unit_height : 6) * unit_height_in_mm) / 2 + 2, 1])
+					color("red")
+						linear_extrude(height=1, center=true)
+							text("CAGE TOP", halign="center", valign="center", size=5);
+				translate([0 - (rack_cage_width_mm / 2) - 49, ((unit_height > 5.5 ? unit_height : 6) * unit_height_in_mm) / 2 + 2, 0])
+								color("white")
+									four_rounded_corner_plate(10, 50, 2, 2.5);
+				translate([0 - (rack_cage_width_mm / 2) - 49, ((unit_height > 5.5 ? unit_height : 6) * unit_height_in_mm) / 2 + 2, -1])
+				rotate([0, 180, 180])
+					color("red")
+						linear_extrude(height=1, center=true)
+							text("CAGE TOP", halign="center", valign="center", size=5);
+			}
+			else
+			{
+				translate([0, 0 - (unit_height * unit_height_in_mm) / 2 - 30, 1])
+					color("red")
+						linear_extrude(height=1, center=true)
+							text("CAGE TOP", halign="center", valign="center", size=5);
+				translate([0, 0 - (unit_height * unit_height_in_mm) / 2 - 30, 0])
+								color("white")
+									four_rounded_corner_plate(10, 50, 2, 2.5);
+				translate([0, 0 - (unit_height * unit_height_in_mm) / 2 - 30, -1])
+				rotate([0, 180, 180])
+					color("red")
+						linear_extrude(height=1, center=true)
+							text("CAGE TOP", halign="center", valign="center", size=5);
+			}
 
 
             // Show the cage's height in units.
             translate([(to_mm(rack_cage_width) / 2) + 25, 4, 1])
                 color("green")
                     linear_extrude(height=1, center=true)
-                        text(str(unit_height, "U"), halign="left", valign="center", size=5);   
+						if (special_mode == "SYNTH")
+							text(str(unit_height, "HP"), halign="left", valign="center", size=5);
+						else
+							text(str(unit_height, "U"), halign="left", valign="center", size=5);
             translate([(to_mm(rack_cage_width) / 2) + 25, -4, 1])
                 color("green")
                     linear_extrude(height=1, center=true)
-                        text("UNIT HEIGHT", halign="left", valign="center", size=5);
+						if (special_mode == "SYNTH")
+							text("UNIT WIDTH", halign="left", valign="center", size=5);
+						else
+							text("UNIT HEIGHT", halign="left", valign="center", size=5);
             translate([(to_mm(rack_cage_width) / 2) + 46, 0, 0])
                 color("white")
                     four_rounded_corner_plate(20, 50, 2, 2.5);
@@ -257,20 +281,20 @@ module mod_offset_marker(marker_offset, marker_height, units_required, marker_la
         {
             translate([marker_offset, 0, marker_height])
                 color("green")
-                    cube([1, (units_required * unit_height_in_mm) + 15, 1], center=true);
-            translate([marker_offset, 0 - (units_required * unit_height_in_mm) / 2 - 13, marker_height + 1])
+                    cube([1, (units_required * unit_height_in_mm) + 15 + height_overhang, 1], center=true);
+            translate([marker_offset, 0 - (units_required * unit_height_in_mm) / 2 - 13 - height_overhang, marker_height + 1])
                 translate([0, 0, 0])
                     scale([0.5, 0.5, 1.0])
                         color("green")
                             linear_extrude(height=1, center=true)
                                 text(str(marker_offset, auto_marker ? " (AUTO)" : ""), halign="center");
-            translate([marker_offset, 0 - (units_required * unit_height_in_mm) / 2 - 20, marker_height + 1])
+            translate([marker_offset, 0 - (units_required * unit_height_in_mm) / 2 - 20 - height_overhang, marker_height + 1])
                 translate([0, 0, 0])
                     scale([0.4, 0.4, 1.0])
                         color("green")
                             linear_extrude(height=1, center=true)
                                 text(marker_label, halign="center");   
-            translate([marker_offset, 0 - (units_required * unit_height_in_mm) / 2 - 14, marker_height])
+            translate([marker_offset, 0 - (units_required * unit_height_in_mm) / 2 - 14 - height_overhang, marker_height])
                     color("white")
                         four_rounded_corner_plate(16, 80, 2, 5);
         }
