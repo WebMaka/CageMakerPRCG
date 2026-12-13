@@ -234,24 +234,13 @@ function w3_close() {
               <p><a name="cage_bottom_standoffs"></a><strong>cage bottom standoffs</strong><br>
               <img src="images/new.png"> <em>new for version 0.7</em> :: This setting adds screw-mount standoffs to the bottom of the cage. Coordinates (in mm) must be provided for each standoff, where the zero-Y/zero-Y point is the front-left corner of the bottom of the cage - X values extend toward the right of the cage, and Y values toward the back of the cage. Standoffs are conical in shape and are 2.5x the screw hole diameter at their tops, widening to 4.5x the screw hole diameter at the base.</p>
 
-              <div class="w3-flex w3-margin w3-card w3-round-xlarge w3-pale-red">
-                <div class="w3-crimson w3-padding w3-round-xlarge">
-                  <img src="images/warning.png" alt="WARNING">
-                </div>
-                <div class="w3-pale-red w3-padding w3-round-xlarge" style="flex:1">
-                  <p>
-                    This feature is not supported by the web-browser port of CageMaker PRCG running on OpenSCAD Playground, as OpenSCAD Playground does not support text entry. To use this feature, download and install OpenSCAD and run CageMaker PRCG within it.
-                  </p>
-                </div>
-              </div>
-
               <div class="w3-flex w3-margin w3-card w3-round-xlarge w3-pale-yellow">
                 <div class="w3-deep-orange w3-padding w3-round-xlarge">
                   <img src="images/circle-exclamation.png" alt="IMPORTANT">
                 </div>
                 <div class="w3-pale-yellow w3-padding w3-round-xlarge" style="flex:1">
-                  <p>Coordinates must be provided as a series of X and Y pairs separated by commas and enclosed in a set of brackets. For example, in the sample image at right the coordinates are as follows:</p>
-                  <p>[10, 10, 10, 110, 140, 10, 140, 110]</p>
+                  <p>Coordinates must be provided as a series of X and Y pairs separated by commas. For example, in the sample image at right the coordinates are as follows:</p>
+                  <p>10, 10, 10, 110, 140, 10, 140, 110</p>
                   <p>The first pair of coordinates ("10, 10") place a standoff 10mm in from the front and 10mm to the right of the left side of the cage. The second pair of coordinates ("10, 110") place a standoff 110mm in from the front and 10mm to the right of the left side. The third pair ("140, 10") place a standoff 140mm in from the front and 10mm to the right of the left side. Finally, the fourth pair ("140, 110") place a standoff 140mm in from the front and 110mm to the right of the left side.</p>
                 </div>
               </div>

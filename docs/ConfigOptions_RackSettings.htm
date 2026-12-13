@@ -174,21 +174,10 @@ function w3_close() {
                 <li><strong>custom rack geometry mounting reservation area</strong> sets the space on both sides that CageMaker PRCG reserves for mounting.</li>
                 <li><strong>custom rack geometry mounting hole center inset</strong> sets how far in from the edges the rack rail's mounting holes land.</li>
                 <li><strong>custom rack geometry mounting hole diameter</strong> sets the screw hole diameter for the mounting holes, e.g., 5.25mm for a M5 screw.</li>
-                <li><strong>custom rack geometry mounting hole pattern</strong> sets how many mounting screw holes are created and how far down from the top edge of each unit a hole is positioned. This setting must consist of one or more values (in mm) separated by commas and surrounded by [square braces, such as [6.35, 22.225, 38.1] for an EIA-310 standard hole pattern.</li>
+                <li><strong>custom rack geometry mounting hole pattern</strong> sets how many mounting screw holes are created and how far down from the top edge of each unit a hole is positioned. This setting must consist of one or more values (in mm) separated by commas, such as <strong>6.35, 22.225, 38.1</strong> for an EIA-310 standard hole pattern.</li>
                 <li><strong>custom height overhang</strong> determines whether the height of the faceplate overhangs its surroundings. This should be left at zero except in specific circumstances, and is only commonly seen in synthesizer racks, where mounted modules are generally installed vertically and have a "buffer" area to either side.</li>
                 <li><strong>custom rotate holes</strong> rotates mounting hole slots to parallel with the side of the faceplate. This is primarily used with synthesizer racks, where mounted modules are generally installed vertically.</li>
               </ul>
-
-              <div class="w3-flex w3-margin w3-card w3-round-xlarge w3-pale-red">
-                <div class="w3-crimson w3-padding w3-round-xlarge">
-                  <img src="images/warning.png" alt="WARNING">
-                </div>
-                <div class="w3-pale-red w3-padding w3-round-xlarge" style="flex:1">
-                  <p>
-                    This feature is not supported by the web-browser port of CageMaker PRCG running on OpenSCAD Playground, as OpenSCAD Playground does not support text entry. To use this feature, download and install OpenSCAD and run CageMaker PRCG within it.
-                  </p>
-                </div>
-              </div>
 
               <div class="w3-flex w3-margin w3-card w3-round-xlarge w3-pale-yellow">
                 <div class="w3-deep-orange w3-padding w3-round-xlarge">
@@ -205,7 +194,10 @@ function w3_close() {
                 </div>
                 <div class="w3-pale-blue w3-padding w3-round-xlarge" style="flex:1">
                   <p>
-                    The default setting for the mounting hole pattern is [6.35, 22.225, 38.1, 6.35, 6.35] - the duplicate values are there simply to force OpenSCAD to accept more than four values. When changing this setting, it is not necessary to provide a certain number of values.
+                    The default setting for the mounting hole pattern is <strong>6.35, 22.225, 38.1</strong>. When changing this setting, it is not necessary to provide a certain number of values.
+                  </p>
+                  <p>
+                    When creating side panels, etc. that do not use mounting holes, clear the pattern to disable the placement of mounting holes completely.
                   </p>
                 </div>
               </div>
@@ -219,7 +211,7 @@ function w3_close() {
         <div class="w3-flex w3-stretch" style="background-color: transparent;">
           <div class="w3-container" style="flex:1">
             <div class="w3-container w3-section" style="background-color: transparent;">
-              <p><a name="rack_cage_width"></a><strong>rack cage width</strong><br>This determines the target size of the rack into which the cage is to be mounted. 5", 6", 7", 10", 12", 14", 16", and 19" will generate cages whose faceplates will cover the full rack width, 4.75" is a quarter-width cage for 19" racks, 5" is a half-width cage for 10" racks, 6.33" is a third-width cage for 19" racks, 9.5" is a half-width cage for 19" racks, and 12.66" is a two-thirds-width cage for 19" racks.</p>
+              <p><a name="rack_cage_width"></a><strong>rack width</strong><br>This determines the target size of the rack into which the cage is to be mounted. 5", 6", 7", 10", 12", 14", 16", and 19" will generate cages whose faceplates will cover the full rack width, 4.75" is a quarter-width cage for 19" racks, 5" is a half-width cage for 10" racks, 6.33" is a third-width cage for 19" racks, 9.5" is a half-width cage for 19" racks, and 12.66" is a two-thirds-width cage for 19" racks.</p>
 
               <div class="w3-flex w3-margin w3-card w3-round-xlarge w3-pale-yellow">
                 <div class="w3-deep-orange w3-padding w3-round-xlarge">
@@ -250,6 +242,27 @@ function w3_close() {
                 </div>
               </div>
 
+            </div>
+          </div>
+          <div class="w3-container">
+            <p><img src="images/config_default.png" class="w3-card"></p>
+          </div>
+        </div>
+
+        <div class="w3-flex w3-stretch" style="background-color: transparent;">
+          <div class="w3-container" style="flex:1">
+            <div class="w3-container w3-section" style="background-color: transparent;">
+              <p><a name="rack_cage_width"></a><strong>custom rack width</strong><br>Some tasks require a non-standard width, such as creating a custom side panel for a rack system. When <a href="#rack_cage_width"><strong>rack width</strong></a>  is set to custom, this setting controls the width of the rack faceplate, cage, or panel.</p>
+
+              <div class="w3-flex w3-margin w3-card w3-round-xlarge w3-pale-yellow">
+                <div class="w3-deep-orange w3-padding w3-round-xlarge">
+                  <img src="images/circle-exclamation.png" alt="IMPORTANT">
+                </div>
+                <div class="w3-pale-yellow w3-padding w3-round-xlarge" style="flex:1">
+                  <p>This setting only takes effect when <a href="#rack_cage_width"><strong>rack width</strong></a> is set to "custom."</p>
+                </div>
+              </div>
+              
             </div>
           </div>
           <div class="w3-container">
