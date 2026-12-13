@@ -1,6 +1,6 @@
 /*
 
- CageMaker PRCG - The Parametric Rack Cage Generator v. 0.73 (TBA)
+ CageMaker PRCG - The Parametric Rack Cage Generator v. 0.74 (TBA)
  --------------------------------------------------------------------------------
  
  Copyright © 2025-2026 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
