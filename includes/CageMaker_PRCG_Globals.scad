@@ -2,7 +2,7 @@
 
  CageMaker PRCG - The Parametric Rack Cage Generator v. 0.74 (TBA)
  --------------------------------------------------------------------------------
- Copyright © 2025-2026 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
+ Copyright © 2025-2027 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
  To view a copy of this license, visit
    https://creativecommons.org/licenses/by-nc-sa/4.0/
 
@@ -256,6 +256,8 @@ special_mode = rack_geometry_options[search([rack_geometry], rack_geometry_optio
 height_overhang = rack_geometry == "Custom" ? custom_height_overhang : (special_mode == "SYNTH" ? 9.92 : 0);
 rotate_holes = rack_geometry == "Custom" ? (custom_rotate_holes ? 1 : 0) : (special_mode == "SYNTH" ? 1 : 0);
 
+// Handle custom faceplate heights
+faceplate_only = (generate_faceplate_only >= 0.0 ? generate_faceplate_only : custom_faceplate_unit_height);
 
 // Custom rack cage width
 rack_cage_width = rack_width < 0 ? custom_rack_width : rack_width;

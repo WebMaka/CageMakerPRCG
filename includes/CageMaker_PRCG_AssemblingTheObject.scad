@@ -2,7 +2,7 @@
 
  CageMaker PRCG - The Parametric Rack Cage Generator v. 0.74 (TBA)
  --------------------------------------------------------------------------------
- Copyright © 2025-2026 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
+ Copyright © 2025-2027 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
  To view a copy of this license, visit
    https://creativecommons.org/licenses/by-nc-sa/4.0/
 
@@ -77,7 +77,7 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
             union()
             {
                 // Create the actual faceplate.
-                four_rounded_corner_plate(height_in_units * unit_height_in_mm + height_overhang, width_in_mm, plate_thickness, (special_mode == "SYNTH" ? 0 : faceplate_radius));
+                four_rounded_corner_plate(height_in_units * unit_height_in_mm + (height_overhang * 2), width_in_mm, plate_thickness, (special_mode == "SYNTH" ? 0 : faceplate_radius));
 
                 // Expand the faceplate upward/downward - this is accomplished via brute-force by
                 // duplicating the faceplate with offsets. Note that none of the modifications to
@@ -124,25 +124,26 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
 					{
 						translate([0, 0, plate_thickness / 2])
 							cube([working_width, working_height, plate_thickness + faceplate_back_standoff_height], center=true);
-							
-						for (coords_index = [0:2:len(faceplate_back_standoff_coords) - 2])
-						{
-							// Grab the next pair of entries.
-							coord_x = parse_float(str_strip(faceplate_back_standoff_coords[coords_index], chr(32)));							
-							coord_y = parse_float(str_strip(faceplate_back_standoff_coords[coords_index + 1], chr(32)));
-															
-							// If the resulting vector is outside the safe working area of the faceplate, skip it.
-							if (
-								 (coord_x >= 0 - half_working_width) && (coord_x <= half_working_width)
-								 &&
-								 (coord_y >= 0 - half_working_height) && (coord_y <= half_working_height)
-							   )
-									translate([coord_x, coord_y, plate_thickness])
-										rotate([180, 0, 0])
-											tube(faceplate_back_standoff_screw_holes * 2.5, faceplate_back_standoff_height + 1, ((faceplate_back_standoff_screw_holes * 2.5) - faceplate_back_standoff_screw_holes) / 2, this_fn, true);
-							else
-								error_message("Faceplate-back standoff coordinates are out of bounds.");
-						}
+
+						union()
+							for (coords_index = [0:2:len(faceplate_back_standoff_coords) - 1])
+							{
+								// Grab the next pair of entries.
+								coord_x = parse_float(str_strip(faceplate_back_standoff_coords[coords_index], chr(32)));							
+								coord_y = parse_float(str_strip(faceplate_back_standoff_coords[coords_index + 1], chr(32)));
+																
+								// If the resulting vector is outside the safe working area of the faceplate, skip it.
+								if (
+									 (coord_x >= 0 - half_working_width) && (coord_x <= half_working_width)
+									 &&
+									 (coord_y >= 0 - half_working_height) && (coord_y <= half_working_height)
+								   )
+										translate([coord_x, coord_y, plate_thickness])
+											rotate([180, 0, 0])
+												tube(faceplate_back_standoff_screw_holes * 2.5, faceplate_back_standoff_height + 1, ((faceplate_back_standoff_screw_holes * 2.5) - faceplate_back_standoff_screw_holes) / 2, this_fn, true);
+								else
+									error_message("Faceplate-back standoff coordinates are out of bounds.");
+							}
 					}
 				}
 
@@ -235,13 +236,13 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
                 // holes, as that suddenly throws everything off.
                 if (left_ear)
                 {
-                    translate([0 - ((width_in_mm / 2) - plate_thickness), top_edge + mounting_hole_pattern[0] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
+                    translate([0 - ((width_in_mm / 2) - plate_thickness), top_edge + parse_float(str_strip(mounting_hole_pattern[0], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
                         rotate([0, 90, 0])
                         if (tap_or_heat_set_holes == 0.00)
                             cylinder(d=5.5, h=plate_thickness + 8, $fn=this_fn, center=true);
                         else
                             cylinder(d=tap_or_heat_set_holes, h=plate_thickness + 8, $fn=this_fn, center=true);
-                    translate([0 - ((width_in_mm / 2) - plate_thickness), top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
+                    translate([0 - ((width_in_mm / 2) - plate_thickness), top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + parse_float(str_strip(mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
                         rotate([0, 90, 0])
                         if (tap_or_heat_set_holes == 0.00)
                             cylinder(d=5.5, h=plate_thickness + 8, $fn=this_fn, center=true);
@@ -250,25 +251,25 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
 
                     if (add_alignment_pin_holes)
                     {
-                        alignment_pin_hole(0 - (width_in_mm / 2) + 2, top_edge + mounting_hole_pattern[0] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
-                        alignment_pin_hole(0 - (width_in_mm / 2) + 2, top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+                        alignment_pin_hole(0 - (width_in_mm / 2) + 2, top_edge + parse_float(str_strip(mounting_hole_pattern[0], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+                        alignment_pin_hole(0 - (width_in_mm / 2) + 2, top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + parse_float(str_strip(mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
                     }
                 }
                 else
                 {
-                    faceplate_screw_hole_slot(mounting_hole_diameter, 0 - ((width_in_mm / 2) - mounting_hole_center_inset), top_edge + mounting_hole_pattern[0] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
-                    faceplate_screw_hole_slot(mounting_hole_diameter, 0 - ((width_in_mm / 2) - mounting_hole_center_inset), top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+                    faceplate_screw_hole_slot(mounting_hole_diameter, 0 - ((width_in_mm / 2) - mounting_hole_center_inset), top_edge + parse_float(str_strip(mounting_hole_pattern[0], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+                    faceplate_screw_hole_slot(mounting_hole_diameter, 0 - ((width_in_mm / 2) - mounting_hole_center_inset), top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + parse_float(str_strip(mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
                 }
 
                 if (right_ear)
                 {
-                    translate([(width_in_mm / 2) - plate_thickness, top_edge + mounting_hole_pattern[0] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
+                    translate([(width_in_mm / 2) - plate_thickness, top_edge + parse_float(str_strip(mounting_hole_pattern[0], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
                         rotate([0, 90, 0])
                         if (tap_or_heat_set_holes == 0.00)
                             cylinder(d=5.5, h=plate_thickness + 8, $fn=this_fn, center=true);
                         else
                             cylinder(d=tap_or_heat_set_holes, h=plate_thickness + 8, $fn=this_fn, center=true);
-                    translate([(width_in_mm / 2) - plate_thickness, top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
+                    translate([(width_in_mm / 2) - plate_thickness, top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + parse_float(str_strip(mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), plate_thickness + 8])
                         rotate([0, 90, 0])
                         if (tap_or_heat_set_holes == 0.00)
                             cylinder(d=5.5, h=plate_thickness + 8, $fn=this_fn, center=true);
@@ -277,14 +278,14 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
 
                     if (add_alignment_pin_holes)
                     {
-                        alignment_pin_hole((width_in_mm / 2) - 2, top_edge + mounting_hole_pattern[0] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
-                        alignment_pin_hole((width_in_mm / 2) - 2, top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+                        alignment_pin_hole((width_in_mm / 2) - 2, top_edge + parse_float(str_strip(mounting_hole_pattern[0], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+                        alignment_pin_hole((width_in_mm / 2) - 2, top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + parse_float(str_strip(mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
                     }
                 }
                 else
                 {
-                    faceplate_screw_hole_slot(mounting_hole_diameter, (width_in_mm / 2) - mounting_hole_center_inset, top_edge + mounting_hole_pattern[0] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
-                    faceplate_screw_hole_slot(mounting_hole_diameter, (width_in_mm / 2 - mounting_hole_center_inset), top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1] + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+                    faceplate_screw_hole_slot(mounting_hole_diameter, (width_in_mm / 2) - mounting_hole_center_inset, top_edge + parse_float(str_strip(mounting_hole_pattern[0], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
+                    faceplate_screw_hole_slot(mounting_hole_diameter, (width_in_mm / 2 - mounting_hole_center_inset), top_edge + ((round(height_in_units) - 1) * unit_height_in_mm) + parse_float(str_strip(mounting_hole_pattern[half_unit ? 0 : len(mounting_hole_pattern) - 1], chr(32))) + (vertically_shift_mounting_holes ? unit_height_in_mm / 2 : 0), 0);
                 }
             }
 
@@ -342,14 +343,14 @@ module create_faceplate(height_in_units, width_in_mm, left_ear=false, right_ear=
                 {
                     for (index = [1:number_of_devices])
                     {
-                        translate([0 + ((cage_width + multiple_device_gap) * (index - 1)), 0, plate_thickness + (print_cage_separately ? 2 : 0)])
+                        translate([0 + ((cage_width + multiple_device_gap) * (index - 1)), 0, plate_thickness + (print_cage_separately ? 0 : 0)])
                         {
 							// Place a block around the base of the cage proper, and carve out the device area.
                             difference()
                             {
-								cube([cage_width + (print_cage_separately ? 4 : 0), cage_height + (print_cage_separately ? 3 : 0), plate_thickness + (print_cage_separately ? 12 : 10)], center=true);
+								cube([cage_width + (print_cage_separately ? 4 : 0), cage_height + (print_cage_separately ? 3 : 0), plate_thickness + (print_cage_separately ? 14 : 14)], center=true);
 								
-								cube([device_width + device_clearance + 1, device_height + device_clearance + 1, 50], center=true);
+								cube([device_width + device_clearance + 0, device_height + device_clearance + 0, 50], center=true);
                             }
 
                             // If we're printing the cage separately, place support/reinforcing blocks on the

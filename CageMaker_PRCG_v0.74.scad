@@ -2,7 +2,7 @@
 
  CageMaker PRCG - The Parametric Rack Cage Generator v. 0.74 (TBA)
  --------------------------------------------------------------------------------
- Copyright © 2025-2026 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
+ Copyright © 2025-2027 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
  To view a copy of this license, visit
    https://creativecommons.org/licenses/by-nc-sa/4.0/
 
@@ -143,7 +143,10 @@ vertically_shift_mounting_holes = false;
 /* [Faceplate Options] */
 
 // Faceplate only, with no cage - force height to a given count of units and completely disable the generation of a cage, leaving other options such as faceplate modifications intact. - WARNING: This setting overrides ALL cage generation options, AND requires a large enough print volume to print the faceplate at the full selected size as splitting the faceplate is not supported.
-faceplate_only = 0.0; // [0.0:"No, generate cage normally - DEFAULT",0.50:"0.5U",1.00:"1.0U",1.50:"1.5U",2.00:"2.0U",2.50:"2.5U",3.00:"3.0U",3.50:"3.5U",4.00:"4.0U",4.50:"4.5U",5.00:"5.0U",5.50:"5.5U",6.00:"6.0U",6.50:"6.5U",7.00:"7.0U",7.50:"7.5U",8.00:"8.0U",8.50:"8.5U",9.00:"9.0U",9.50:"9.5U",10.00:"10.0U",12.00:"12.0U",12.50:"12.5U",14.00:"14.0U",15.00:"15.0U",16.00:"16.0U",17.50:"17.5U",18.00:"18.0U",20.00:"20.0U"]
+generate_faceplate_only = 0.0; // [0.0:"No, generate cage normally - DEFAULT",0.50:"0.5U",1.00:"1.0U",1.50:"1.5U",2.00:"2.0U or 2HP",2.50:"2.5U",3.00:"3.0U",3.50:"3.5U",4.00:"4.0U or 4HP",4.50:"4.5U",5.00:"5.0U",5.50:"5.5U",6.00:"6.0U or 6HP",6.50:"6.5U",7.00:"7.0U",7.50:"7.5U",8.00:"8.0U or 8HP",8.50:"8.5U",9.00:"9.0U",9.50:"9.5U",10.00:"10.0U or 10HP",12.00:"12.0U",12.50:"12.5U",14.00:"14.0U",15.00:"15.0U or 15HP",16.00:"16.0U",17.50:"17.5U",18.00:"18.0U",20.00:"20.0U or 20HP",22.50:"22.5U",25.00:"25.0U or 25HP",0.0:"",-1.0:"Custom Height or HP (In Units)"]
+
+// Custom faceplate height or HP, in units
+custom_faceplate_unit_height = 4.0; // [0:0.5:48]
 
 // Reinforce faceplate by adding right-angle bracing to the back of the faceplate along its top and bottom edges. - WARNING: Although this is designed to clear reasonably EIA-compliant rack rails, enabling this setting may cause interference issues that require modification.
 reinforce_faceplate = false;
