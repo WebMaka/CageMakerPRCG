@@ -1,8 +1,8 @@
 /*
 
- CageMaker PRCG - The Parametric Rack Cage Generator v. 0.72 (7 Nov 2026)
+ CageMaker PRCG - The Parametric Rack Cage Generator v. 0.74 (19 Dec 2026)
  --------------------------------------------------------------------------------
- Copyright © 2025-2026 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
+ Copyright © 2025-2027 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
  To view a copy of this license, visit
    https://creativecommons.org/licenses/by-nc-sa/4.0/
 
@@ -109,19 +109,20 @@ module faceplate_screw_hole_slot(mounting_hole_diameter, xx, yy, zz)
     slot_width = (mounting_hole_diameter) - (mounting_hole_diameter / 2);
 
     translate([xx, yy, zz])
-        linear_extrude(plate_thickness + 2, center=true, twist=0, $fn=this_fn)
-            if (hole_instead_of_slot)
-                circle(d=mounting_hole_diameter, $fn=this_fn, false);
-            else
-            {
-                hull()
-                {
-                    translate([0 - slot_width, 0, 0])
-                        circle(d=mounting_hole_diameter, $fn=this_fn, false);
-                    translate([slot_width, 0, 0])
-                        circle(d=mounting_hole_diameter, $fn=this_fn, false);    
-                }
-            }
+		rotate([0, 0, rotate_holes == 0 ? 0 : 90])
+			linear_extrude(plate_thickness + 2, center=true, twist=0, $fn=this_fn)
+				if (hole_instead_of_slot)
+					circle(d=mounting_hole_diameter, $fn=this_fn, false);
+				else
+				{
+					hull()
+					{
+						translate([0 - slot_width, 0, 0])
+							circle(d=mounting_hole_diameter, $fn=this_fn, false);
+						translate([slot_width, 0, 0])
+							circle(d=mounting_hole_diameter, $fn=this_fn, false);    
+					}
+				}
 }
 
 // Create a hollow tube of a given diameter/height with a given wall thickness

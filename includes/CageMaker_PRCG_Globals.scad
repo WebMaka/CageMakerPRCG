@@ -1,8 +1,8 @@
 /*
 
- CageMaker PRCG - The Parametric Rack Cage Generator v. 0.72 (7 Nov 2026)
+ CageMaker PRCG - The Parametric Rack Cage Generator v. 0.74 (19 Dec 2026)
  --------------------------------------------------------------------------------
- Copyright © 2025-2026 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
+ Copyright © 2025-2027 by WebMaka - this file is licensed under CC BY-NC-SA 4.0.
  To view a copy of this license, visit
    https://creativecommons.org/licenses/by-nc-sa/4.0/
 
@@ -46,8 +46,13 @@
 
 
 // Version ID
-cagemaker_version = "0.72";
+cagemaker_version = "0.74";
 
+
+
+// Preview facet count - this defaults to 16 during previews and increasing for
+// renders. This will make for faster previews.
+this_fn = $preview ? 16 : facet_count;
 
 
 // Preconfigured device options list - this sets device dimensions when a device is selected.
@@ -162,8 +167,6 @@ preconfg_options = [
   ["BAY-E3.L-2T-H", 142, 76, 17, 4, 0, 0],
   ["BAY-E3.L-2T-V", 142, 17, 76, 4, 0, 0],
 
-
-//  ["NAME", depth, width, height, 4, 0, 0],
 ];
 // For adding new equipment options, the format is:
 //  ["model#", depth, width, height, default_base_size, default_surface_thickness, force_solid_bottom]
@@ -187,48 +190,77 @@ cage_bottom_geometry_override = use_preconfig ? (preconfg_options[search([precon
 
 // Rack geometry - this sets the "unit" height and mounting hole pattern based on the mode selected by the rack_geometry setting. By default, the size of a single "unit" of rack space is set to 1.75" or 44.45mm, and mounting hole pattern is set to 6.35, 22.225, and 38.1mm relative to the "top" edge of each "unit," for EIA-310-D standard racks.
 rack_geometry_options = [
-  ["EIA-310", 44.45, [6.35, 22.225, 38.1], 8.73125, 5.25, 15.875],
-  ["EIA-310-LH", 44.45, [6.35, 22.225, 38.1], 8.73125, 6.53, 15.875],
-  ["EIA-310-1T", 44.45, [6.35], 8.73125, 5.25, 15.875],
-  ["EIA-310-1C", 44.45, [22.225], 8.73125, 5.25, 15.875],
-  ["EIA-310-2", 44.45, [6.35, 38.1], 8.73125, 5.25, 15.875],
-  ["EIA-310-2020", 44.45, [6.35, 22.225, 38.1], 10.0, 5.25, 20],
-  ["EIA-310-TTV", 44.45, [6.35, 22.225, 38.1], 12.0, 5.25, 17.5],
-  ["HALF-EIA-310", 22.225, [3.175, 11.1125, 19.05], 4.365625, 3.15, 8],
-  ["12mm", 12.00, [6.00], 8.73125, 5.25, 16],
-  ["15mm", 15.00, [7.50], 8.73125, 5.25, 16],
-  ["16mm", 16.00, [8.00], 8.73125, 5.25, 16],
-  ["16.5mm", 16.50, [8.25], 8.73125, 5.25, 20],
-  ["20mm", 20.00, [10.00], 8.73125, 5.25, 16],
-  ["20mm_2h", 20.00, [5.00, 15.00], 8.73125, 5.25, 16],
-  ["24mm", 24.00, [12.00], 8.73125, 5.25, 16],
-  ["25mm", 25.00, [12.50], 8.73125, 5.25, 16],
-  ["25mm_2h", 25.00, [6.25, 18.75], 8.73125, 5.25, 16],
-  ["30mm", 30.00, [15.00], 8.73125, 5.25, 16],
-  ["30mm_2h", 30.00, [7.5, 22.5], 8.73125, 5.25, 16],
-  ["36mm", 30.00, [18.0], 8.73125, 5.25, 16],
-  ["40mm", 40.00, [20.00], 8.73125, 5.25, 16],
-  ["40mm_2h", 40.00, [10.00, 30.00], 8.73125, 5.25, 16],
-  ["50mm", 50.00, [25.00], 8.73125, 5.25, 16],
-  ["50mm_2h", 50.00, [12.50, 37.50], 8.73125, 5.25, 16],
+  // EIA-310 And Compatible
+  ["EIA-310", 44.45, ["6.35", "22.225", "38.1"], 8.73125, 5.25, 15.875, ""],
+  ["EIA-310-LH", 44.45, ["6.35", "22.225", "38.1"], 8.73125, 6.53, 15.875, ""],
+  ["EIA-310-1T", 44.45, ["6.35"], 8.73125, 5.25, 15.875, ""],
+  ["EIA-310-1C", 44.45, ["22.225"], 8.73125, 5.25, 15.875, ""],
+  ["EIA-310-2", 44.45, ["6.35", "38.1"], 8.73125, 5.25, 15.875, ""],
+  ["EIA-310-2020", 44.45, ["6.35", "22.225", "38.1"], 10.0, 5.25, 20, ""],
+  ["EIA-310-TTV", 44.45, ["6.35", "22.225", "38.1"], 12.0, 5.25, 17.5, ""],
+  ["HALF-EIA-310", 22.225, ["3.175", "11.1125", "19.05"], 4.365625, 3.15, 8, ""],
+
+  // Eurorack/Synth-Rack
+  ["EURO", 5.08, ["2.54"], 3.0, 3.2, 8, "SYNTH"],
+  ["INTELLIJEL", 5.08, ["2.54"], 3.0, 3.2, 8, "SYNTH"],
+  ["PULPLOGIC", 5.08, ["2.54"], 3.0, 3.2, 8, "SYNTH"],
+  
+  // Non-Standard/Measured
+  ["12mm", 12.00, ["6.00"], 8.73125, 5.25, 16, ""],
+  ["15mm", 15.00, ["7.50"], 8.73125, 5.25, 16, ""],
+  ["16mm", 16.00, ["8.00"], 8.73125, 5.25, 16, ""],
+  ["16.5mm", 16.50, ["8.25"], 8.73125, 5.25, 20, ""],
+  ["20mm", 20.00, ["10.00"], 8.73125, 5.25, 16, ""],
+  ["20mm_2h", 20.00, ["5.00", "15.00"], 8.73125, 5.25, 16, ""],
+  ["24mm", 24.00, ["12.00"], 8.73125, 5.25, 16, ""],
+  ["25mm", 25.00, ["12.50"], 8.73125, 5.25, 16, ""],
+  ["25mm_2h", 25.00, ["6.25", "18.75"], 8.73125, 5.25, 16, ""],
+  ["30mm", 30.00, ["15.00"], 8.73125, 5.25, 16, ""],
+  ["30mm_2h", 30.00, ["7.5", "22.5"], 8.73125, 5.25, 16, ""],
+  ["36mm", 30.00, ["18.00"], 8.73125, 5.25, 16, ""],
+  ["40mm", 40.00, ["20.00"], 8.73125, 5.25, 16, ""],
+  ["40mm_2h", 40.00, ["10.00", "30.00"], 8.73125, 5.25, 16, ""],
+  ["50mm", 50.00, ["25.00"], 8.73125, 5.25, 16, ""],
+  ["50mm_2h", 50.00, ["12.50", "37.50"], 8.73125, 5.25, 16, ""],
 ];
 // For adding new custom entries, the format is:
-//  ["Name", unit_height, [first_hole, second_hole, third_hole, etc.], mounting_hole_center_inset, mounting_hole_diameter, mounting_reservation_space]
+//  ["Name", unit_height, ["first_hole", "second_hole", "third_hole", etc.], mounting_hole_center_inset, mounting_hole_diameter, mounting_reservation_space, special_mode]
 // Where:
 //   "Name" is as selected in the rack_geometry variable.
 //   unit_height is what the name implies, what the rack system considers one "unit" of height.
 //   first_hole, second-hole, etc. are the mounting hole spacing in mm from the topmost edge of the unit.
+//     NOTE: These are strings that get converted into floats later, in order to support string-based
+//     entry of custom hole patterns.
 //   mounting_hole_center_inset is the difference between rack width and mounting centerline. For
 //     example, for an EIA-310 rack the mounting centers are 18-5/16" for a 19" rack, or 0.6875" (11/16")
 //     less than the width.
 //   mounting_hole_diameter is also what the name implies.
 //   mounting_reservation_space is the area behind the left and right side of the faceplate that is
 //     reserved for mounting space, e.g., the portion of the faceplate that rests against rack rails.
+//   special_mode is a text string indicating that, as the name implies, there is a special mode with 
+//     unique customizations involved. By default, the empty special mode is simply to generate a standard
+//     rack cage, faceplate, or enclosure.
+//     Special modes:
+//	     "SYNTH" indicates the rack geometry is for a synthesizer rack. The generator changes the unit height 
+//       into 5.08mm horizontal-pitch (HP) units, rotates the screw holes, forces top-and-bottom holes only,
+//       and squares the corners of the faceplate.
 unit_height_in_mm = rack_geometry == "Custom" ? custom_rack_geometry_unit_height : rack_geometry_options[search([rack_geometry], rack_geometry_options)[0]][1];
-mounting_hole_pattern = rack_geometry == "Custom" ? custom_rack_geometry_mounting_hole_pattern : rack_geometry_options[search([rack_geometry], rack_geometry_options)[0]][2];
+//mounting_hole_pattern = rack_geometry == "Custom" ? custom_rack_geometry_mounting_hole_pattern : rack_geometry_options[search([rack_geometry], rack_geometry_options)[0]][2];
+mounting_hole_pattern = rack_geometry == "Custom" ? str_split(custom_rack_geometry_mounting_hole_pattern, ",", true) : rack_geometry_options[search([rack_geometry], rack_geometry_options)[0]][2];
 mounting_hole_center_inset = rack_geometry == "Custom" ? custom_mounting_hole_center_inset : rack_geometry_options[search([rack_geometry], rack_geometry_options)[0]][3];
 mounting_hole_diameter = rack_geometry == "Custom" ? custom_rack_geometry_mounting_hole_diameter : rack_geometry_options[search([rack_geometry], rack_geometry_options)[0]][4];
 mounting_reservation_space = rack_geometry == "Custom" ? custom_rack_geometry_mounting_reservation_area : rack_geometry_options[search([rack_geometry], rack_geometry_options)[0]][5];
+
+// Handle some special mode settings.
+special_mode = rack_geometry_options[search([rack_geometry], rack_geometry_options)[0]][6];
+height_overhang = rack_geometry == "Custom" ? custom_height_overhang : (special_mode == "SYNTH" ? 9.92 : 0);
+rotate_holes = rack_geometry == "Custom" ? (custom_rotate_holes ? 1 : 0) : (special_mode == "SYNTH" ? 1 : 0);
+
+// Handle custom faceplate heights
+faceplate_only = (generate_faceplate_only >= 0.0 ? generate_faceplate_only : custom_faceplate_unit_height);
+
+// Custom rack cage width
+rack_cage_width = rack_width < 0 ? custom_rack_width : rack_width;
 
 
 // Side/top/bottom cutout edge thickness in mm (higher number makes the cutout smaller) - NOTE: This should not normally need to be changed.
@@ -392,6 +424,12 @@ screw_clearance_hole = hole_options[search(tap_or_heat_set_holes, hole_options)[
 
 // Calculate maximum device width for the current settings.
 max_device_width = (rack_cage_width * 25.4) - (mounting_reservation_space * 2) - (plate_thickness * 2) - (generate_rear_support_cage ? 8 : support_cage_base_size) - (print_cage_separately ? 8 : 0);
+
+
+// Convert a few string-based option lists into actual lists.
+faceplate_back_standoff_coords = str_split(faceplate_back_standoffs, ",", true);
+faceplate_text_data = str_split(faceplate_text, ",", true);
+cage_bottom_standoffs = str_split(cage_bottom_standoff_coordinates, ",", true);
 
 
 
